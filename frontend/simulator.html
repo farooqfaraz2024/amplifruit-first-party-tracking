@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulator · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .bar { height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 12px 0; }
+  .bar div { height: 100%; width: 0; background: var(--brand); transition: width .2s; }
+  .stat { display: inline-block; margin-right: 22px; }
+  .stat b { font-size: 22px; display: block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Traffic simulator</h1>
+  <p class="muted">Clicking around yourself creates one user. Funnels, retention and cohorts need many users over many days.
+    This page creates simulated shoppers who browse, search, add to cart, check out (or drop off), sign up and come back
+    on later days. Every event uses the same names and properties as the real shop pages.</p>
+
+  <section class="panel">
+    <div class="row">
+      <div><label>Simulated users</label><input id="users" type="number" min="5" max="300" value="5" style="width:110px"></div>
+      <div><label>Spread over the last … days</label><input id="days" type="number" min="3" max="90" value="30" style="width:110px"></div>
+      <div style="align-self:flex-end"><button id="go">Generate traffic</button></div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Simulated events carry <code>simulated = true</code> and a <code>sim_run</code> ID, and user IDs start with
+      <code>sim_</code>, so you can filter them in or out in Amplitude. They are queued in SQLite; optional destinations are processed by the worker. Start with five users to limit event volume.</p>
+    <div class="bar"><div id="bar"></div></div>
+    <div><span class="stat"><b id="sUsers">0</b>users</span><span class="stat"><b id="sQueued">0</b>events queued</span>
+      <span class="stat"><b id="sOk" style="color:var(--ok)">0</b>accepted</span><span class="stat"><b id="sErr" style="color:var(--err)">0</b>failed</span>
+      <span class="stat"><b id="sOrders">0</b>orders</span></div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What the simulated shoppers do</h2>
+    <ul class="small">
+      <li>Visit 1 to 6 times, with gaps of 1 to 7 days, so <b>Retention</b> charts have shape.</li>
+      <li>Drop off at every step: list → product → add to cart → checkout → shipping → payment → order, so <b>Funnels</b> show real drop-off.</li>
+      <li>About 60% sign up in their first visit. Their earlier anonymous events stay on the same device, so you'll see identity merging.</li>
+      <li>Live in Dubai, Abu Dhabi, Sharjah, Jakarta, Berlin or Lahore. Each city has favourite fruits. Jakarta shoppers favour rambutan, dragon fruit and mango.</li>
+      <li>Sometimes search for fruit you don't sell (“durian”), enter invalid coupons, get card declines or ask for refunds.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('simulator');
+  const $ = (id) => document.getElementById(id);
+
+  // Simulated users have separate generated identities and use the same first-party endpoint.
+
+  const CITIES = [
+    { city: 'Dubai', country: 'United Arab Emirates', w: 30, fav: ['F-403', 'F-101', 'F-501'] },
+    { city: 'Abu Dhabi', country: 'United Arab Emirates', w: 15, fav: ['F-403', 'F-402', 'F-301'] },
+    { city: 'Sharjah', country: 'United Arab Emirates', w: 10, fav: ['F-401', 'F-301', 'F-403'] },
+    { city: 'Jakarta', country: 'Indonesia', w: 20, fav: ['F-104', 'F-103', 'F-101', 'F-102'] },
+    { city: 'Berlin', country: 'Germany', w: 10, fav: ['F-201', 'F-202', 'F-402'] },
+    { city: 'Lahore', country: 'Pakistan', w: 15, fav: ['F-101', 'F-401', 'F-301'] },
+  ];
+  const QUERIES = ['mango', 'berries', 'dates', 'apple', 'citrus', 'gift', 'banana', 'durian', 'kiwi'];
+  const rnd = Math.random;
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const chance = (p) => rnd() < p;
+  const wpick = (items, wf) => { const t = items.reduce((s, x) => s + wf(x), 0); let r = rnd() * t; for (const x of items) { r -= wf(x); if (r <= 0) return x; } return items[0]; };
+  const rid = (n) => Array.from({ length: n }, () => 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(rnd() * 36)]).join('');
+  const DAY = 86400000;
+
+  let stats;
+  const bump = (k, n) => { stats[k] += n || 1; $('s' + k[0].toUpperCase() + k.slice(1)).textContent = stats[k]; };
+  function watchResult(res) { bump('queued'); res.then((r) => { bump(r && ['accepted','duplicate'].includes(r.status) ? 'ok' : 'err'); progress(); }); }
+  function progress() { $('bar').style.width = Math.round(100 * (stats.ok + stats.err) / Math.max(1, stats.queued)) + '%'; if (stats.done && stats.ok + stats.err >= stats.queued) finish(); }
+  function finish() {
+    if (stats.finished) return; stats.finished = true; $('go').disabled = false;
+    $('msg').innerHTML = stats.err
+      ? `<div class="notice err">${stats.err} events failed. Check your internet connection and try again.</div>`
+      : `<div class="notice ok">Done: ${stats.ok} events from ${stats.users} users stored by the collector (run ${stats.run}). Check collector statistics; run the destination worker for Amplitude delivery.</div>`;
+  }
+
+  function simulateUser(days, run) {
+    const loc = wpick(CITIES, (c) => c.w);
+    const deviceId = 'sim-dev-' + rid(12);
+    let userId; // set once they sign up
+    const willSignUp = chance(0.6);
+    const firstDay = Math.floor(rnd() * days);
+    let t = Date.now() - firstDay * DAY - Math.floor(rnd() * 10 * 3600000);
+    const productWeight = (p) => (loc.fav.includes(p.id) ? 6 : 1);
+    let pendingRefund = null;
+
+    const opts = (sessionId) => Object.assign({ device_id: deviceId, time: t, session_id: sessionId, city: loc.city, country: loc.country, platform: 'Web' }, userId ? { user_id: userId } : {});
+    const ev = (name, props, sid) => { t += 15000 + Math.floor(rnd() * 75000); watchResult(FirstParty.synthetic(name, Object.assign({ simulated: true, sim_run: run }, props || {}), opts(sid))); };
+    const ident = (build, sid) => { t += 1000; watchResult(FirstParty.synthetic('$identify',{sim_run:run},opts(sid),FirstParty.userOps(build))); };
+
+    const sessions = 1 + Math.min(5, Math.floor(Math.log(1 - rnd()) / Math.log(0.55)));
+    for (let s = 0; s < sessions; s++) {
+      if (t > Date.now() - 600000) break;           // never in the future
+      const sid = t;
+      ev('session_start', {}, sid);
+
+      if (s > 0 && userId && chance(0.5)) ev('Logged In', { login_method: pick(['email', 'google', 'apple']) }, sid);
+      if (pendingRefund && chance(0.5)) {
+        ev('Order Refunded', { order_id: pendingRefund.id, revenue: pendingRefund.total, currency: 'AED', reason: pick(['damaged', 'not_fresh', 'late_delivery']) }, sid);
+        pendingRefund = null;
+      }
+
+      const cat = chance(0.35) ? 'All' : pick(AF.CATEGORIES);
+      if (chance(0.5)) ev('Promotion Viewed', { promotion_id: 'P-HERO', promotion_name: 'Mango Season Hero', position: 0 }, sid);
+      ev('Product List Viewed', { list_name: 'Shop - ' + cat, category: cat, product_count: cat === 'All' ? 12 : 2 }, sid);
+
+      if (chance(0.3)) {
+        const q = pick(QUERIES); const n = ['durian', 'kiwi'].includes(q) ? 0 : 1 + Math.floor(rnd() * 3);
+        ev('Products Searched', { query: q, results_count: n, has_results: n > 0 }, sid);
+        if (!n && chance(0.3)) ev('Product Requested', { query: q }, sid);
+      }
+
+      if (s === 0 && willSignUp && !userId && chance(0.7)) {
+        userId = 'sim_' + rid(8);
+        ev('Signed Up', { signup_method: pick(['email', 'email', 'google', 'apple']), home_city: loc.city }, sid);
+        ident((i) => i.set('home_city', loc.city).set('membership_tier', 'Basic').set('is_simulated', true).setOnce('signup_date', new Date(t).toISOString().slice(0, 10)), sid);
+      }
+
+      // Browse products and maybe add them
+      const cart = [];
+      const views = chance(0.85) ? 1 + Math.floor(rnd() * 3) : 0;
+      for (let v = 0; v < views; v++) {
+        const p = wpick(AF.CATALOG, productWeight);
+        ev('Product Clicked', AF.productProps(p, { list_name: 'Shop - ' + cat, position: 1 + Math.floor(rnd() * 8) }), sid);
+        ev('Product Viewed', AF.productProps(p, { source: 'Shop - ' + cat, rating: p.rating, origin: p.origin }), sid);
+        if (chance(0.15)) ev('Product Added to Wishlist', AF.productProps(p, { source: 'Product Page' }), sid);
+        if (chance(0.45)) {
+          const qty = chance(0.7) ? 1 : 2 + Math.floor(rnd() * 2);
+          cart.push({ p, qty });
+          ev('Product Added', AF.productProps(p, { quantity: qty, source: 'Product Page', cart_size: cart.reduce((n, l) => n + l.qty, 0) }), sid);
+        }
+      }
+
+      if (cart.length) {
+        let subtotal = cart.reduce((n, l) => n + l.p.price * l.qty, 0);
+        let products = cart.map((l) => ({ product_id: l.p.id, product_name: l.p.name, category: l.p.category, price: l.p.price, quantity: l.qty }));
+        if (chance(0.85)) ev('Cart Viewed', { item_count: cart.length, cart_value: subtotal, products }, sid);
+        if (cart.length > 1 && chance(0.15)) { const l = cart.pop(); ev('Product Removed', AF.productProps(l.p, { quantity: l.qty, source: 'Cart' }), sid); }
+        subtotal = cart.reduce((n,l)=>n+l.p.price*l.qty,0); products = cart.map(l=>({product_id:l.p.id,product_name:l.p.name,category:l.p.category,price:l.p.price,quantity:l.qty}));
+        let coupon = 'none';
+        if (chance(0.2)) { coupon = pick(['FRESH10', 'MANGO5']); ev('Coupon Applied', { coupon_code: coupon, cart_value: subtotal }, sid); }
+        else if (chance(0.06)) ev('Coupon Denied', { coupon_code: pick(['FREE50', 'SUMMER']), reason: 'invalid_code' }, sid);
+
+        if (chance(0.65)) {
+          const chk = 'CHK-' + rid(8).toUpperCase(); const step = (n, x) => Object.assign({ checkout_id: chk, step: n, step_name: AF.STEPS[n - 1] }, x || {});
+          ev('Checkout Started', { checkout_id: chk, item_count: cart.length, cart_value: subtotal, coupon_code: coupon, logged_in: !!userId, products }, sid);
+          ev('Checkout Step Viewed', step(1), sid);
+          const shipM = chance(0.7) ? 'standard' : 'express';
+          if (chance(0.85)) {
+            ev('Shipping Info Entered', step(1, { shipping_method: shipM, shipping_fee: AF.SHIPPING[shipM].fee, delivery_city: loc.city }), sid);
+            ev('Checkout Step Completed', step(1, { shipping_method: shipM }), sid);
+            ev('Checkout Step Viewed', step(2), sid);
+            const payM = wpick(['card', 'apple_pay', 'cash_on_delivery'], (m) => ({ card: 5, apple_pay: 3, cash_on_delivery: loc.country === 'Pakistan' ? 5 : 2 }[m]));
+            let paid = chance(0.82);
+            if (paid && payM === 'card' && chance(0.1)) { ev('Payment Failed', step(2, { payment_method: 'card', reason: 'card_declined' }), sid); paid = chance(0.6); }
+            if (paid) {
+              ev('Payment Info Entered', step(2, { payment_method: payM }), sid);
+              ev('Checkout Step Completed', step(2, { payment_method: payM }), sid);
+              ev('Checkout Step Viewed', step(3), sid);
+              if (chance(0.88)) {
+                const disc = coupon === 'FRESH10' ? subtotal * 0.1 : coupon === 'MANGO5' ? 5 : 0;
+                const ship = AF.SHIPPING[shipM].fee; const tax = (subtotal - disc) * AF.VAT;
+                const total = Math.round((subtotal - disc + ship + tax) * 100) / 100;
+                const orderId = 'ORD-' + rid(8).toUpperCase();
+                ev('Checkout Step Completed', step(3), sid);
+                ev('Order Completed', { order_id: orderId, checkout_id: chk, revenue: total, subtotal, discount: disc, shipping: ship, tax: Math.round(tax * 100) / 100,
+                  currency: 'AED', coupon_code: coupon, item_count: cart.reduce((n, l) => n + l.qty, 0), payment_method: payM, shipping_method: shipM, delivery_city: loc.city, products }, sid);
+                const factor = subtotal ? (subtotal - disc) / subtotal : 1;
+                cart.forEach((l) => {
+                  t += 500;
+                  watchResult(FirstParty.synthetic('revenue_amount',AF.revenueProps(l.p,l.qty,Math.round(l.p.price*factor*100)/100,'purchase',{order_id:orderId,simulated:true,sim_run:run}),opts(sid)));
+                });
+                ident((i) => i.add('total_orders', 1).add('lifetime_value', total).set('last_order_date', new Date(t).toISOString().slice(0, 10))
+                  .setOnce('first_order_date', new Date(t).toISOString().slice(0, 10)).set('preferred_payment', payM).set('home_city', loc.city).set('is_simulated', true), sid);
+                if (chance(0.06)) pendingRefund = { id: orderId, total };
+                bump('orders');
+                if (chance(0.5)) ev('Order Confirmation Viewed', { order_id: orderId, revenue: total }, sid);
+                if (chance(0.3)) ev('Checkout Experience Rated', { order_id: orderId, score: wpick([1, 2, 3, 4, 5], (x) => [1, 1, 3, 6, 8][x - 1]) }, sid);
+              }
+            }
+          }
+        }
+      }
+      if (chance(0.08)) ev('Newsletter Subscribed', { source: 'home_page' }, sid);
+      ev('session_end', {}, sid);
+
+      t += (1 + Math.floor(rnd() * 7)) * DAY + Math.floor(rnd() * 6 * 3600000); // next visit 1–7 days later
+    }
+    bump('users');
+  }
+
+  $('go').onclick = () => {
+    if (!FirstParty.consent()) { $('msg').textContent='Enable analytics consent first.'; return; }
+    const users = Math.max(5, Math.min(300, +$('users').value || 60));
+    const days = Math.max(3, Math.min(90, +$('days').value || 30));
+    const run = 'run-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    stats = { users: 0, queued: 0, ok: 0, err: 0, orders: 0, done: false, finished: false, run };
+    ['sUsers', 'sQueued', 'sOk', 'sErr', 'sOrders'].forEach((id) => ($(id).textContent = 0));
+    $('msg').innerHTML = ''; $('go').disabled = true; $('bar').style.width = '0';
+    AF.track('Simulation Started', { users, days, sim_run: run });
+
+    // Create users in small batches so the page stays responsive
+    let made = 0;
+    (function batch() {
+      for (let k = 0; k < 10 && made < users; k++, made++) simulateUser(days, run);
+      if (made < users) setTimeout(batch, 50);
+      else { stats.done = true; progress(); }
+    })();
+  };
+</script>
+</body>
+</html>

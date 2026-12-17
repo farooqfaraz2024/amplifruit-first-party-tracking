@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout: Payment · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>Checkout</h1>
+  <div id="steps"></div>
+  <div class="layout">
+    <form class="panel" id="form">
+      <h2>2. Payment</h2>
+      <label class="choice"><input type="radio" name="method" value="card" checked> 💳 Credit / debit card</label>
+      <label class="choice"><input type="radio" name="method" value="apple_pay"> Apple Pay</label>
+      <label class="choice"><input type="radio" name="method" value="cash_on_delivery"> 💵 Cash on delivery</label>
+
+      <div id="cardFields" style="margin-top:12px">
+        <p class="small muted">Practice only: don't type a real card. Any made-up number works.</p>
+        <div class="grid2">
+          <div class="field"><label>Card brand</label><select name="brand"><option>Visa</option><option>Mastercard</option><option>Amex</option></select></div>
+          <div class="field"><label>Name on card</label><input name="cardName" placeholder="Test User"></div>
+        </div>
+        <label class="small" style="display:flex;gap:8px;align-items:center;color:var(--ink)">
+          <input type="checkbox" name="decline" style="width:auto"> Simulate a declined card (sends “Payment Failed”)
+        </label>
+      </div>
+      <div id="msg"></div>
+      <div class="spread" style="margin-top:14px">
+        <a href="checkout-shipping.html">← Back to delivery</a>
+        <button>Review order</button>
+      </div>
+    </form>
+    <aside class="panel" id="summary"></aside>
+  </div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  if (AF.requireCart()) {
+    const $ = (id) => document.getElementById(id);
+    const form = $('form');
+    if (!AF.checkout().shipping || !AF.checkout().shipping.address) location.href = 'checkout-shipping.html';
+    $('steps').innerHTML = AF.stepsHTML(2);
+    $('summary').innerHTML = AF.summaryHTML();
+    const prev = AF.checkout().payment; if (prev) form.method.value = prev.method;
+
+    const toggle = () => ($('cardFields').hidden = form.method.value !== 'card');
+    toggle();
+    form.querySelectorAll('[name=method]').forEach((r) => r.onchange = () => {
+      toggle();
+      AF.track('Payment Method Selected', AF.stepProps(2, { payment_method: r.value }));
+    });
+
+    AF.track('Checkout Step Viewed', AF.stepProps(2));
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const method = form.method.value;
+      const props = AF.stepProps(2, { payment_method: method, card_brand: method === 'card' ? form.brand.value : 'n/a' });
+      if (method === 'card' && form.decline.checked) {
+        AF.track('Payment Failed', Object.assign({}, props, { reason: 'card_declined' }));
+        $('msg').innerHTML = '<div class="notice err">Card declined (simulated). Untick the box or pick another method.</div>';
+        return;
+      }
+      AF.setCheckout({ payment: { method, brand: props.card_brand } });
+      AF.track('Payment Info Entered', props);
+      AF.trackAndGo('Checkout Step Completed', AF.stepProps(2, { payment_method: method }), 'checkout-review.html');
+    };
+  }
+</script>
+</body>
+</html>

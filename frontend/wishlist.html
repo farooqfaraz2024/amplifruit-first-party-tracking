@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>Your wishlist</h1>
+  <section class="panel" id="list"></section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('wishlist');
+  const list = document.getElementById('list');
+
+  function render() {
+    const items = AF.wishlist().map(AF.product).filter(Boolean);
+    list.innerHTML = items.length ? `<table><tr><th>Product</th><th>Price</th><th></th></tr>
+      ${items.map((p) => `<tr data-id="${p.id}"><td>${p.emoji} <a href="product.html?id=${p.id}&from=Wishlist">${AF.esc(p.name)}</a></td>
+        <td>${AF.money(p.price)}</td>
+        <td class="row"><button data-act="move">Move to cart</button><button class="danger" data-act="remove">Remove</button></td></tr>`).join('')}</table>`
+      : '<p class="muted">Nothing saved yet. Tap ♡ on any fruit to save it here. <a href="shop.html">Browse fruit →</a></p>';
+  }
+  render();
+  AF.track('Wishlist Viewed', { wishlist_size: AF.wishlist().length });
+
+  list.onclick = (e) => {
+    const act = e.target.dataset.act; if (!act) return;
+    const p = AF.product(e.target.closest('tr').dataset.id);
+    if (act === 'move') { AF.addToCart(p, 1, 'Wishlist'); AF.toggleWishlist(p, 'Wishlist - Moved to Cart'); }
+    if (act === 'remove') AF.toggleWishlist(p, 'Wishlist');
+    render();
+  };
+</script>
+</body>
+</html>

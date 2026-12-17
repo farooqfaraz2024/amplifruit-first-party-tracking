@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1 id="title">All fruit</h1>
+  <p class="muted" id="sub"></p>
+  <div class="filters">
+    <select id="category"><option value="">All categories</option></select>
+    <select id="sort">
+      <option value="popular">Sort: most popular</option>
+      <option value="price_asc">Price: low to high</option>
+      <option value="price_desc">Price: high to low</option>
+      <option value="rating">Top rated</option>
+    </select>
+    <select id="maxPrice">
+      <option value="">Any price</option><option value="10">Under AED 10</option>
+      <option value="20">Under AED 20</option><option value="50">Under AED 50</option>
+    </select>
+  </div>
+  <div class="products" id="grid"></div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('shop');
+  const $ = (id) => document.getElementById(id);
+  AF.CATEGORIES.forEach((c) => $('category').insertAdjacentHTML('beforeend', `<option>${c}</option>`));
+  $('category').value = AF.param('category') || '';
+
+  function results() {
+    let list = AF.CATALOG.filter((p) => (!$('category').value || p.category === $('category').value) && (!$('maxPrice').value || p.price < +$('maxPrice').value));
+    const s = $('sort').value;
+    if (s === 'price_asc') list.sort((a, b) => a.price - b.price);
+    if (s === 'price_desc') list.sort((a, b) => b.price - a.price);
+    if (s === 'rating') list.sort((a, b) => b.rating - a.rating);
+    return list;
+  }
+  function listName() { return 'Shop - ' + ($('category').value || 'All'); }
+  function render() {
+    const list = results();
+    $('title').textContent = $('category').value || 'All fruit';
+    $('sub').textContent = list.length + ' products';
+    AF.renderCards($('grid'), list, listName());
+    return list;
+  }
+
+  const first = render();
+  AF.track('Product List Viewed', { list_name: listName(), category: $('category').value || 'All', product_count: first.length });
+
+  [['category', 'category'], ['sort', 'sort'], ['maxPrice', 'max_price']].forEach(([id, type]) => {
+    $(id).onchange = () => {
+      const list = render();
+      AF.track('Product List Filtered', {
+        list_name: listName(), filter_type: type, filter_value: $(id).value || 'any',
+        category: $('category').value || 'All', sort: $('sort').value, result_count: list.length,
+      });
+    };
+  });
+</script>
+</body>
+</html>

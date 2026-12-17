@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout: Review · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>Checkout</h1>
+  <div id="steps"></div>
+  <div class="layout">
+    <section class="panel">
+      <h2>3. Review and place order</h2>
+      <div class="grid2">
+        <div><b>Deliver to</b><p class="small" id="ship"></p><a class="small" href="checkout-shipping.html">Change</a></div>
+        <div><b>Payment</b><p class="small" id="pay"></p><a class="small" href="checkout-payment.html">Change</a></div>
+      </div>
+      <div class="spread" style="margin-top:18px">
+        <a href="checkout-payment.html">← Back to payment</a>
+        <button id="place">Place order</button>
+      </div>
+      <div id="msg"></div>
+    </section>
+    <aside class="panel" id="summary"></aside>
+  </div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  if (AF.requireCart()) {
+    const $ = (id) => document.getElementById(id);
+    const co = AF.checkout();
+    if (!co.payment) location.href = 'checkout-payment.html';
+    $('steps').innerHTML = AF.stepsHTML(3);
+    $('summary').innerHTML = AF.summaryHTML();
+    const s = co.shipping || {}; const pm = co.payment || {};
+    $('ship').innerHTML = `${AF.esc(s.name)}<br>${AF.esc(s.address)}, ${AF.esc(s.city)}<br>${AF.esc(AF.SHIPPING[s.method || 'standard'].label)}`;
+    $('pay').textContent = pm.method === 'card' ? `Card (${pm.brand})` : (pm.method || '').replace(/_/g, ' ');
+
+    AF.track('Checkout Step Viewed', AF.stepProps(3));
+
+    $('place').onclick = () => {
+      $('place').disabled = true; $('place').textContent = 'Placing order…';
+      const t = AF.totals(co.coupon, s.method);
+      const lines = AF.cartLines();
+      const orderId = AF.uid('ORD');
+      const order = {
+        order_id: orderId, date: new Date().toISOString(), lines: lines.map((l) => ({ id: l.p.id, qty: l.qty, price: l.p.price })),
+        totals: t, coupon: co.coupon || null, shipping: s, payment: pm, status: 'Delivered',
+      };
+
+      const sends = [];
+      sends.push(AF.track('Checkout Step Completed', AF.stepProps(3)));
+      sends.push(AF.track('Order Completed', {
+        order_id: orderId, checkout_id: co.checkout_id, revenue: t.total, subtotal: t.subtotal, discount: t.discount,
+        shipping: t.shipping, tax: t.tax, currency: AF.CURRENCY, coupon_code: co.coupon || 'none',
+        item_count: lines.reduce((n, l) => n + l.qty, 0), payment_method: pm.method, shipping_method: s.method,
+        delivery_city: s.city, products: AF.cartProducts(),
+      }));
+      // Revenue events: one per product line, with the line's share of the discount removed
+      const factor = t.subtotal ? (t.subtotal - t.discount) / t.subtotal : 1;
+      lines.forEach((l) => sends.push(AF.revenue(l.p, l.qty, Math.round(l.p.price * factor * 100) / 100, 'purchase', { order_id: orderId })));
+      // User properties
+      sends.push(AF.identify('order totals', { total_orders: '+1', lifetime_value: '+' + t.total }, (i) => i
+        .add('total_orders', 1).add('lifetime_value', t.total)
+        .set('last_order_date', order.date.slice(0, 10)).setOnce('first_order_date', order.date.slice(0, 10))
+        .set('home_city', s.city).set('preferred_payment', pm.method)));
+
+      const orders = AF.orders(); orders.unshift(order); AF.saveOrders(orders);
+      AF.setCart([]); AF.store.del('checkout');
+
+      Promise.race([Promise.all(sends), new Promise((r) => setTimeout(r, 2500))])
+        .then(() => { location.href = 'confirmation.html?order=' + orderId; });
+    };
+  }
+</script>
+</body>
+</html>

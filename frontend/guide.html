@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event guide · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+<style> td code, li code { background: #eef2ea; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; } td { font-size: 14px; } </style>
+</head>
+<body>
+<main>
+  <h1>Event guide</h1>
+  <p class="muted">Every event this shop sends, where it fires and its key properties. Use it as your tracking plan
+    when you build charts in app.amplitude.com. The black panel in the bottom-right corner of every page shows each event as it's sent,
+    with the collector response (✓ stored = persisted locally). Delivery to Amplitude is separate; inspect /api/stats.</p>
+
+  <section class="panel">
+    <h2>Start here</h2>
+    <ol>
+      <li>Enable analytics, then open <a href="simulator.html">Simulator</a> and start with 5 synthetic users. That gives every chart below enough data.</li>
+      <li>Then shop yourself: browse, search, add to cart, apply <code>FRESH10</code>, check out, sign up on <a href="account.html">Account</a>, refund an order.</li>
+      <li>After enabling and testing Amplitude delivery, use <b>User Lookup</b> to find your own device ID (shown on the Account page) and watch your event stream.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Event dictionary</h2>
+    <table>
+      <tr><th>Event</th><th>Fires when</th><th>Key properties</th></tr>
+      <tr><td colspan="3"><b>Discovery</b></td></tr>
+      <tr><td><code>Page Viewed</code></td><td>Every consented page load (custom tracker)</td><td>page_path only (no query string or referrer)</td></tr>
+      <tr><td><code>session_start</code> / <code>session_end</code></td><td>Session begins after 30 minutes of inactivity; simulator emits session_end</td><td>session ID</td></tr>
+      <tr><td><code>Promotion Viewed</code> / <code>Promotion Clicked</code></td><td>Home banners shown / clicked</td><td>promotion_id, promotion_name, position</td></tr>
+      <tr><td><code>Product List Viewed</code></td><td>Home bestsellers, Shop page</td><td>list_name, category, product_count</td></tr>
+      <tr><td><code>Product List Filtered</code></td><td>Category, sort or price filter changed</td><td>filter_type, filter_value, sort, result_count</td></tr>
+      <tr><td><code>Products Searched</code></td><td>Search results page</td><td>categorized query, results_count, has_results</td></tr>
+      <tr><td><code>Product Requested</code></td><td>“Request this fruit” on a search with no results</td><td>query</td></tr>
+      <tr><td><code>Product Clicked</code></td><td>A product card is opened from a list</td><td>product_*, list_name, position</td></tr>
+      <tr><td><code>Product Viewed</code></td><td>Product page</td><td>product_id, product_name, category, price, source</td></tr>
+      <tr><td><code>Product Shared</code> / <code>Product Reviewed</code></td><td>Share button / review form</td><td>share_channel / review_rating</td></tr>
+      <tr><td colspan="3"><b>Cart and wishlist</b></td></tr>
+      <tr><td><code>Product Added</code></td><td>Add to cart (any page)</td><td>product_*, quantity, source, cart_size, cart_value</td></tr>
+      <tr><td><code>Product Removed</code></td><td>Remove in cart</td><td>product_*, quantity</td></tr>
+      <tr><td><code>Cart Quantity Updated</code></td><td>Quantity changed in cart</td><td>old_quantity, new_quantity</td></tr>
+      <tr><td><code>Cart Viewed</code></td><td>Cart page</td><td>item_count, cart_value, products[]</td></tr>
+      <tr><td><code>Coupon Applied</code> / <code>Coupon Denied</code></td><td>Valid / invalid coupon</td><td>allowlisted coupon_code, discount_amount / reason</td></tr>
+      <tr><td><code>Product Added to Wishlist</code> / <code>…Removed from Wishlist</code></td><td>♡ button</td><td>product_*, source, wishlist_size</td></tr>
+      <tr><td><code>Wishlist Viewed</code></td><td>Wishlist page</td><td>wishlist_size</td></tr>
+      <tr><td colspan="3"><b>Checkout</b></td></tr>
+      <tr><td><code>Checkout Started</code></td><td>Checkout button in cart</td><td>checkout_id, cart_value, coupon_code, logged_in, products[]</td></tr>
+      <tr><td><code>Checkout Step Viewed</code> / <code>Checkout Step Completed</code></td><td>Each step: 1 Shipping, 2 Payment, 3 Review</td><td>checkout_id, step, step_name</td></tr>
+      <tr><td><code>Shipping Method Selected</code> / <code>Shipping Info Entered</code></td><td>Step 1</td><td>shipping_method, shipping_fee, delivery_city</td></tr>
+      <tr><td><code>Payment Method Selected</code> / <code>Payment Info Entered</code></td><td>Step 2</td><td>payment_method, card_brand</td></tr>
+      <tr><td><code>Payment Failed</code></td><td>Simulated card decline</td><td>payment_method, reason</td></tr>
+      <tr><td><code>Order Completed</code></td><td>Place order</td><td>order_id, revenue, subtotal, discount, shipping, tax, coupon_code, payment_method, delivery_city, products[]</td></tr>
+      <tr><td><code>revenue_amount</code></td><td>One per product line in an order (refunds are negative)</td><td>$productId, $price, $quantity, $revenueType (purchase / refund)</td></tr>
+      <tr><td><code>Order Confirmation Viewed</code> / <code>Checkout Experience Rated</code></td><td>Confirmation page</td><td>order_id / score 1–5</td></tr>
+      <tr><td colspan="3"><b>Account and post-purchase</b></td></tr>
+      <tr><td><code>Signed Up</code> / <code>Logged In</code> / <code>Login Failed</code> / <code>Logged Out</code></td><td>Account page</td><td>signup_method / login_method / reason</td></tr>
+      <tr><td><code>Profile Updated</code> / <code>Membership Changed</code></td><td>Profile form</td><td>home_city, membership_tier / from_tier, to_tier</td></tr>
+      <tr><td><code>Order Reordered</code> / <code>Order Refunded</code></td><td>My orders</td><td>original_order_id / order_id, revenue, reason</td></tr>
+      <tr><td><code>Newsletter Subscribed</code></td><td>Home page form</td><td>source</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:12px"><b>User properties</b> (set with Identify): home_city, membership_tier, signup_method, signup_date,
+      total_orders, lifetime_value, first_order_date, last_order_date, preferred_payment, newsletter_opt_in, is_simulated.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Practice exercises in Amplitude</h2>
+    <ol>
+      <li><b>Event Segmentation:</b> <code>revenue_amount</code> (one per product bought), grouped by event property <code>product_name</code>, filtered to user property <code>home_city</code> = Jakarta, last 30 days. Which fruits win? (Same as the “Ferdinand” quiz question.)</li>
+      <li><b>Funnel:</b> Product Viewed → Product Added → Checkout Started → Checkout Step Completed (step = 2) → Order Completed. Where's the biggest drop?</li>
+      <li><b>Funnel with “holding constant”:</b> the same funnel, holding <code>checkout_id</code> constant so each step belongs to the same checkout.</li>
+      <li><b>Retention:</b> start event <code>Signed Up</code>, return event <code>Order Completed</code>, daily or weekly.</li>
+      <li><b>Behavioral cohort:</b> users who did <code>Products Searched</code> but did <i>not</i> do <code>Order Completed</code> within 1 day (the travel-app quiz question).</li>
+      <li><b>Revenue LTV:</b> revenue per user, broken down by <code>home_city</code> or by first <code>coupon_code</code>.</li>
+      <li><b>Property breakdown:</b> <code>Payment Failed</code> by <code>reason</code>, and <code>Coupon Denied</code> by <code>coupon_code</code>.</li>
+      <li><b>User Lookup:</b> find a <code>sim_</code> user and see the anonymous events before <code>Signed Up</code> merged into the same profile.</li>
+    </ol>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>AF.layout('guide');</script>
+</body>
+</html>

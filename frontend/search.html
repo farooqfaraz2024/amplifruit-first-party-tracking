@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1 id="title">Search</h1>
+  <p class="muted" id="sub">Try “mango”, “berries”, “citrus” or something we don't sell, like “durian”.</p>
+  <div class="products" id="grid"></div>
+  <section class="panel" id="empty" hidden>
+    <h2>No fruit found</h2>
+    <p class="muted">Want us to stock it? Tell us and we'll let you know.</p>
+    <button id="request">Request this fruit</button> <span id="reqMsg" class="small"></span>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  const q = (AF.param('q') || '').trim();
+  const ql = q.toLowerCase();
+  const hits = AF.CATALOG.filter((p) => [p.name, p.category, p.origin].some((f) => f.toLowerCase().includes(ql)) ||
+    (ql.length > 3 && p.name.toLowerCase().includes(ql.replace(/e?s$/, ''))));
+
+  if (q) {
+    document.getElementById('title').textContent = `Results for “${q}”`;
+    document.getElementById('sub').textContent = hits.length + ' products';
+    AF.renderCards(document.getElementById('grid'), hits, 'Search Results');
+    AF.track('Products Searched', { query: q, results_count: hits.length, has_results: hits.length > 0 });
+    if (!hits.length) document.getElementById('empty').hidden = false;
+  }
+
+  document.getElementById('request').onclick = () => {
+    AF.track('Product Requested', { query: q });
+    document.getElementById('reqMsg').textContent = 'Thanks! Request sent ✓';
+  };
+</script>
+</body>
+</html>

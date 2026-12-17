@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <p class="small"><a href="shop.html">Shop</a> › <a id="crumb" href="#"></a></p>
+  <section class="pdp">
+    <div class="big" id="emoji"></div>
+    <div>
+      <span class="tag" id="cat"></span>
+      <h1 id="name"></h1>
+      <p class="muted" id="meta"></p>
+      <p style="font-size:24px;font-weight:700" id="price"></p>
+      <div class="row" style="margin:14px 0">
+        <label style="margin:0">Qty</label>
+        <select id="qty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        <button id="add">Add to cart</button>
+        <button class="ghost" id="buy">Buy now</button>
+        <button class="ghost" id="wish"></button>
+      </div>
+      <div id="addMsg"></div>
+      <div class="row small" style="margin-top:8px">
+        Share:
+        <button class="ghost" data-share="whatsapp">WhatsApp</button>
+        <button class="ghost" data-share="email">Email</button>
+        <button class="ghost" data-share="copy_link">Copy link</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:24px">
+    <h2>Write a review</h2>
+    <form id="review" class="row">
+      <select name="rating"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select>
+      <input name="text" placeholder="How was it?" style="flex:1;min-width:220px">
+      <button>Submit review</button>
+    </form>
+    <div id="revMsg"></div>
+  </section>
+
+  <section class="panel">
+    <h2>You may also like</h2>
+    <div class="products" id="related"></div>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('shop');
+  const $ = (id) => document.getElementById(id);
+  const p = AF.product(AF.param('id')) || AF.CATALOG[0];
+  const from = AF.param('from') || 'Direct';
+  document.title = p.name + ' · AmpliFruit';
+
+  $('emoji').textContent = p.emoji; $('cat').textContent = p.category; $('name').textContent = p.name;
+  $('meta').innerHTML = `${AF.esc(p.unit)} · Origin: ${AF.esc(p.origin)} · <span class="stars">★</span> ${p.rating}`;
+  $('price').textContent = AF.money(p.price);
+  $('crumb').textContent = p.category; $('crumb').href = 'shop.html?category=' + encodeURIComponent(p.category);
+
+  AF.track('Product Viewed', AF.productProps(p, { source: from, rating: p.rating, origin: p.origin }));
+
+  const setWish = () => ($('wish').textContent = AF.wishlist().includes(p.id) ? '♥ In wishlist' : '♡ Wishlist');
+  setWish();
+  $('wish').onclick = () => { AF.toggleWishlist(p, 'Product Page'); setWish(); };
+
+  $('add').onclick = () => {
+    AF.addToCart(p, +$('qty').value, 'Product Page');
+    $('addMsg').innerHTML = `<div class="notice ok">Added ${$('qty').value} × ${AF.esc(p.name)} to your cart. <a href="cart.html">View cart →</a></div>`;
+  };
+  $('buy').onclick = () => {
+    AF.addToCart(p, +$('qty').value, 'Product Page - Buy Now').then(() => { location.href = 'cart.html'; });
+  };
+
+  document.querySelectorAll('[data-share]').forEach((b) => {
+    b.onclick = () => { AF.track('Product Shared', AF.productProps(p, { share_channel: b.dataset.share })); b.textContent = 'Shared ✓'; };
+  });
+
+  $('review').onsubmit = (e) => {
+    e.preventDefault();
+    const rating = +e.target.rating.value;
+    AF.track('Product Reviewed', AF.productProps(p, { review_rating: rating, has_text: !!e.target.text.value.trim() }));
+    $('revMsg').innerHTML = '<div class="notice ok">Thanks for your review ✓</div>';
+    e.target.reset();
+  };
+
+  const related = AF.CATALOG.filter((x) => x.category === p.category && x.id !== p.id)
+    .concat(AF.CATALOG.filter((x) => x.category !== p.category)).slice(0, 4);
+  AF.renderCards($('related'), related, 'Product Page - Related');
+</script>
+</body>
+</html>

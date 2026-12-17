@@ -1,0 +1,4595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AmpliFruit first-party events v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "device_id",
+    "timestamp",
+    "session_id",
+    "analytics_consent",
+    "properties",
+    "schema_version"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|sim[-_][A-Za-z0-9_-]{5,80})$",
+      "maxLength": 100
+    },
+    "event_type": {
+      "enum": [
+        "Page Viewed",
+        "session_start",
+        "session_end",
+        "Promotion Viewed",
+        "Promotion Clicked",
+        "Product List Viewed",
+        "Product List Filtered",
+        "Products Searched",
+        "Product Requested",
+        "Product Clicked",
+        "Product Viewed",
+        "Product Shared",
+        "Product Reviewed",
+        "Product Added",
+        "Product Removed",
+        "Cart Quantity Updated",
+        "Cart Viewed",
+        "Coupon Applied",
+        "Coupon Denied",
+        "Product Added to Wishlist",
+        "Product Removed from Wishlist",
+        "Wishlist Viewed",
+        "Checkout Started",
+        "Checkout Step Viewed",
+        "Checkout Step Completed",
+        "Shipping Method Selected",
+        "Shipping Info Entered",
+        "Payment Method Selected",
+        "Payment Info Entered",
+        "Payment Failed",
+        "Order Completed",
+        "revenue_amount",
+        "Order Confirmation Viewed",
+        "Checkout Experience Rated",
+        "Signed Up",
+        "Logged In",
+        "Login Failed",
+        "Logged Out",
+        "Profile Updated",
+        "Membership Changed",
+        "Order Reordered",
+        "Order Refunded",
+        "Newsletter Subscribed",
+        "Account Page Viewed",
+        "Simulation Started",
+        "$identify"
+      ]
+    },
+    "device_id": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|sim[-_][A-Za-z0-9_-]{5,80})$",
+      "maxLength": 100
+    },
+    "user_id": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|sim[-_][A-Za-z0-9_-]{5,80})$",
+      "maxLength": 100
+    },
+    "timestamp": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999999999999
+    },
+    "session_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9999999999999
+    },
+    "analytics_consent": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "properties": {
+      "type": "object"
+    },
+    "user_properties": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "$set": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "home_city": {
+              "enum": [
+                "Dubai",
+                "Abu Dhabi",
+                "Sharjah",
+                "Jakarta",
+                "Berlin",
+                "Lahore"
+              ]
+            },
+            "membership_tier": {
+              "enum": [
+                "Basic",
+                "Fruit Club",
+                "Fruit Club Plus"
+              ]
+            },
+            "signup_method": {
+              "enum": [
+                "email",
+                "google",
+                "apple"
+              ]
+            },
+            "signup_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "first_order_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "last_order_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "total_orders": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "total_refunds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "lifetime_value": {
+              "type": "number",
+              "minimum": -10000000,
+              "maximum": 10000000
+            },
+            "preferred_payment": {
+              "enum": [
+                "card",
+                "apple_pay",
+                "cash_on_delivery"
+              ]
+            },
+            "newsletter_opt_in": {
+              "type": "boolean"
+            },
+            "is_simulated": {
+              "type": "boolean"
+            }
+          }
+        },
+        "$setOnce": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "home_city": {
+              "enum": [
+                "Dubai",
+                "Abu Dhabi",
+                "Sharjah",
+                "Jakarta",
+                "Berlin",
+                "Lahore"
+              ]
+            },
+            "membership_tier": {
+              "enum": [
+                "Basic",
+                "Fruit Club",
+                "Fruit Club Plus"
+              ]
+            },
+            "signup_method": {
+              "enum": [
+                "email",
+                "google",
+                "apple"
+              ]
+            },
+            "signup_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "first_order_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "last_order_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "maxLength": 100
+            },
+            "total_orders": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "total_refunds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "lifetime_value": {
+              "type": "number",
+              "minimum": -10000000,
+              "maximum": 10000000
+            },
+            "preferred_payment": {
+              "enum": [
+                "card",
+                "apple_pay",
+                "cash_on_delivery"
+              ]
+            },
+            "newsletter_opt_in": {
+              "type": "boolean"
+            },
+            "is_simulated": {
+              "type": "boolean"
+            }
+          }
+        },
+        "$add": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "total_orders": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "total_refunds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "lifetime_value": {
+              "type": "number",
+              "minimum": -10000000,
+              "maximum": 10000000
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Page Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "page_path": {
+                "enum": [
+                  "/guide.html",
+                  "/shop.html",
+                  "/search.html",
+                  "/wishlist.html",
+                  "/simulator.html",
+                  "/checkout-review.html",
+                  "/account.html",
+                  "/checkout-payment.html",
+                  "/confirmation.html",
+                  "/index.html",
+                  "/checkout-shipping.html",
+                  "/cart.html",
+                  "/product.html",
+                  "/"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "page_path"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "session_start"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "session_end"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Promotion Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "promotion_id": {
+                "enum": [
+                  "P-HERO",
+                  "P-BERRY",
+                  "P-GIFT",
+                  "P-DATES"
+                ]
+              },
+              "promotion_name": {
+                "enum": [
+                  "Mango Season Hero",
+                  "Berry Week",
+                  "Gift Boxes",
+                  "Local Dates"
+                ]
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "promotion_id",
+              "promotion_name",
+              "position"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Promotion Clicked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "promotion_id": {
+                "enum": [
+                  "P-HERO",
+                  "P-BERRY",
+                  "P-GIFT",
+                  "P-DATES"
+                ]
+              },
+              "promotion_name": {
+                "enum": [
+                  "Mango Season Hero",
+                  "Berry Week",
+                  "Gift Boxes",
+                  "Local Dates"
+                ]
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "promotion_id",
+              "promotion_name",
+              "position"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product List Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "list_name": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "product_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "list_name",
+              "product_count"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product List Filtered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "list_name": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "filter_type": {
+                "enum": [
+                  "category",
+                  "sort",
+                  "max_price"
+                ]
+              },
+              "filter_value": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes",
+                  "any",
+                  "popular",
+                  "price_asc",
+                  "price_desc",
+                  "rating",
+                  "10",
+                  "20",
+                  "50"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "sort": {
+                "enum": [
+                  "popular",
+                  "price_asc",
+                  "price_desc",
+                  "rating"
+                ]
+              },
+              "result_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "list_name",
+              "filter_type",
+              "filter_value",
+              "category",
+              "sort",
+              "result_count"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Products Searched"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "enum": [
+                  "mango",
+                  "berries",
+                  "dates",
+                  "apple",
+                  "citrus",
+                  "gift",
+                  "banana",
+                  "durian",
+                  "kiwi",
+                  "pineapple",
+                  "dragon fruit",
+                  "rambutan",
+                  "strawberries",
+                  "blueberries",
+                  "oranges",
+                  "lemons",
+                  "fruit",
+                  "other",
+                  "alphonso mango",
+                  "golden pineapple",
+                  "valencia oranges",
+                  "cavendish bananas",
+                  "royal gala apples",
+                  "medjool dates",
+                  "family fruit box"
+                ]
+              },
+              "results_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "has_results": {
+                "type": "boolean"
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "query",
+              "results_count",
+              "has_results"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Requested"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "enum": [
+                  "mango",
+                  "berries",
+                  "dates",
+                  "apple",
+                  "citrus",
+                  "gift",
+                  "banana",
+                  "durian",
+                  "kiwi",
+                  "pineapple",
+                  "dragon fruit",
+                  "rambutan",
+                  "strawberries",
+                  "blueberries",
+                  "oranges",
+                  "lemons",
+                  "fruit",
+                  "other",
+                  "alphonso mango",
+                  "golden pineapple",
+                  "valencia oranges",
+                  "cavendish bananas",
+                  "royal gala apples",
+                  "medjool dates",
+                  "family fruit box"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Clicked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "list_name": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "list_name",
+              "position"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "rating": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "origin": {
+                "enum": [
+                  "India",
+                  "Philippines",
+                  "Vietnam",
+                  "Indonesia",
+                  "Netherlands",
+                  "Peru",
+                  "Egypt",
+                  "Spain",
+                  "Ecuador",
+                  "New Zealand",
+                  "UAE",
+                  "Mixed"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "source",
+              "rating",
+              "origin"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Shared"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "share_channel": {
+                "enum": [
+                  "whatsapp",
+                  "email",
+                  "copy_link"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "share_channel"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Reviewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "review_rating": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "has_text": {
+                "type": "boolean"
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "review_rating",
+              "has_text"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Added"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "cart_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "quantity",
+              "source",
+              "cart_size"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Removed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "cart_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "quantity",
+              "source"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Cart Quantity Updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "old_quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "new_quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "old_quantity",
+              "new_quantity",
+              "cart_value"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Cart Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "item_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "products": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "product_id": {
+                      "enum": [
+                        "F-101",
+                        "F-102",
+                        "F-103",
+                        "F-104",
+                        "F-201",
+                        "F-202",
+                        "F-301",
+                        "F-302",
+                        "F-401",
+                        "F-402",
+                        "F-403",
+                        "F-501"
+                      ]
+                    },
+                    "product_name": {
+                      "enum": [
+                        "Alphonso Mango",
+                        "Golden Pineapple",
+                        "Dragon Fruit",
+                        "Rambutan",
+                        "Strawberries",
+                        "Blueberries",
+                        "Valencia Oranges",
+                        "Lemons",
+                        "Cavendish Bananas",
+                        "Royal Gala Apples",
+                        "Medjool Dates",
+                        "Family Fruit Box"
+                      ]
+                    },
+                    "category": {
+                      "enum": [
+                        "All",
+                        "Tropical",
+                        "Berries",
+                        "Citrus",
+                        "Everyday",
+                        "Gift Boxes"
+                      ]
+                    },
+                    "price": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    }
+                  },
+                  "required": [
+                    "product_id",
+                    "product_name",
+                    "category",
+                    "price",
+                    "quantity"
+                  ]
+                }
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "item_count",
+              "cart_value",
+              "products"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Coupon Applied"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coupon_code": {
+                "enum": [
+                  "FRESH10",
+                  "MANGO5",
+                  "none",
+                  "invalid"
+                ]
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "discount_type": {
+                "enum": [
+                  "percent",
+                  "flat"
+                ]
+              },
+              "discount_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "discount_amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "coupon_code",
+              "cart_value"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Coupon Denied"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "coupon_code": {
+                "enum": [
+                  "FRESH10",
+                  "MANGO5",
+                  "none",
+                  "invalid"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "invalid_code",
+                  "card_declined",
+                  "wrong_password",
+                  "damaged",
+                  "not_fresh",
+                  "wrong_item",
+                  "late_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "coupon_code",
+              "reason"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Added to Wishlist"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "wishlist_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "source"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Product Removed from Wishlist"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "product_id": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "wishlist_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "product_id",
+              "product_name",
+              "category",
+              "price",
+              "currency",
+              "source"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Wishlist Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wishlist_size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "wishlist_size"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Checkout Started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "item_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "cart_value": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "coupon_code": {
+                "enum": [
+                  "FRESH10",
+                  "MANGO5",
+                  "none",
+                  "invalid"
+                ]
+              },
+              "logged_in": {
+                "type": "boolean"
+              },
+              "products": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "product_id": {
+                      "enum": [
+                        "F-101",
+                        "F-102",
+                        "F-103",
+                        "F-104",
+                        "F-201",
+                        "F-202",
+                        "F-301",
+                        "F-302",
+                        "F-401",
+                        "F-402",
+                        "F-403",
+                        "F-501"
+                      ]
+                    },
+                    "product_name": {
+                      "enum": [
+                        "Alphonso Mango",
+                        "Golden Pineapple",
+                        "Dragon Fruit",
+                        "Rambutan",
+                        "Strawberries",
+                        "Blueberries",
+                        "Valencia Oranges",
+                        "Lemons",
+                        "Cavendish Bananas",
+                        "Royal Gala Apples",
+                        "Medjool Dates",
+                        "Family Fruit Box"
+                      ]
+                    },
+                    "category": {
+                      "enum": [
+                        "All",
+                        "Tropical",
+                        "Berries",
+                        "Citrus",
+                        "Everyday",
+                        "Gift Boxes"
+                      ]
+                    },
+                    "price": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    }
+                  },
+                  "required": [
+                    "product_id",
+                    "product_name",
+                    "category",
+                    "price",
+                    "quantity"
+                  ]
+                }
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "item_count",
+              "cart_value",
+              "coupon_code",
+              "logged_in",
+              "products"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Checkout Step Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Checkout Step Completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "shipping_method": {
+                "enum": [
+                  "standard",
+                  "express"
+                ]
+              },
+              "payment_method": {
+                "enum": [
+                  "card",
+                  "apple_pay",
+                  "cash_on_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Shipping Method Selected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "shipping_method": {
+                "enum": [
+                  "standard",
+                  "express"
+                ]
+              },
+              "shipping_fee": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name",
+              "shipping_method",
+              "shipping_fee"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Shipping Info Entered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "shipping_method": {
+                "enum": [
+                  "standard",
+                  "express"
+                ]
+              },
+              "shipping_fee": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "delivery_city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name",
+              "shipping_method",
+              "shipping_fee",
+              "delivery_city"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Payment Method Selected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "payment_method": {
+                "enum": [
+                  "card",
+                  "apple_pay",
+                  "cash_on_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name",
+              "payment_method"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Payment Info Entered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "payment_method": {
+                "enum": [
+                  "card",
+                  "apple_pay",
+                  "cash_on_delivery"
+                ]
+              },
+              "card_brand": {
+                "enum": [
+                  "Visa",
+                  "Mastercard",
+                  "Amex",
+                  "n/a"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name",
+              "payment_method"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Payment Failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "step_name": {
+                "enum": [
+                  "Shipping",
+                  "Payment",
+                  "Review"
+                ]
+              },
+              "payment_method": {
+                "enum": [
+                  "card",
+                  "apple_pay",
+                  "cash_on_delivery"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "invalid_code",
+                  "card_declined",
+                  "wrong_password",
+                  "damaged",
+                  "not_fresh",
+                  "wrong_item",
+                  "late_delivery"
+                ]
+              },
+              "card_brand": {
+                "enum": [
+                  "Visa",
+                  "Mastercard",
+                  "Amex",
+                  "n/a"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "checkout_id",
+              "step",
+              "step_name",
+              "payment_method",
+              "reason"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Order Completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "checkout_id": {
+                "type": "string",
+                "pattern": "^CHK-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "revenue": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "subtotal": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "discount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "shipping": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "tax": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "coupon_code": {
+                "enum": [
+                  "FRESH10",
+                  "MANGO5",
+                  "none",
+                  "invalid"
+                ]
+              },
+              "item_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "payment_method": {
+                "enum": [
+                  "card",
+                  "apple_pay",
+                  "cash_on_delivery"
+                ]
+              },
+              "shipping_method": {
+                "enum": [
+                  "standard",
+                  "express"
+                ]
+              },
+              "delivery_city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "products": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "product_id": {
+                      "enum": [
+                        "F-101",
+                        "F-102",
+                        "F-103",
+                        "F-104",
+                        "F-201",
+                        "F-202",
+                        "F-301",
+                        "F-302",
+                        "F-401",
+                        "F-402",
+                        "F-403",
+                        "F-501"
+                      ]
+                    },
+                    "product_name": {
+                      "enum": [
+                        "Alphonso Mango",
+                        "Golden Pineapple",
+                        "Dragon Fruit",
+                        "Rambutan",
+                        "Strawberries",
+                        "Blueberries",
+                        "Valencia Oranges",
+                        "Lemons",
+                        "Cavendish Bananas",
+                        "Royal Gala Apples",
+                        "Medjool Dates",
+                        "Family Fruit Box"
+                      ]
+                    },
+                    "category": {
+                      "enum": [
+                        "All",
+                        "Tropical",
+                        "Berries",
+                        "Citrus",
+                        "Everyday",
+                        "Gift Boxes"
+                      ]
+                    },
+                    "price": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    }
+                  },
+                  "required": [
+                    "product_id",
+                    "product_name",
+                    "category",
+                    "price",
+                    "quantity"
+                  ]
+                }
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "order_id",
+              "checkout_id",
+              "revenue",
+              "subtotal",
+              "discount",
+              "shipping",
+              "tax",
+              "currency",
+              "coupon_code",
+              "item_count",
+              "payment_method",
+              "shipping_method",
+              "delivery_city",
+              "products"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "revenue_amount"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "$productId": {
+                "enum": [
+                  "F-101",
+                  "F-102",
+                  "F-103",
+                  "F-104",
+                  "F-201",
+                  "F-202",
+                  "F-301",
+                  "F-302",
+                  "F-401",
+                  "F-402",
+                  "F-403",
+                  "F-501"
+                ]
+              },
+              "$price": {
+                "type": "number",
+                "minimum": -10000000,
+                "maximum": 10000000
+              },
+              "$quantity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "$revenueType": {
+                "enum": [
+                  "purchase",
+                  "refund"
+                ]
+              },
+              "$currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "product_name": {
+                "enum": [
+                  "Alphonso Mango",
+                  "Golden Pineapple",
+                  "Dragon Fruit",
+                  "Rambutan",
+                  "Strawberries",
+                  "Blueberries",
+                  "Valencia Oranges",
+                  "Lemons",
+                  "Cavendish Bananas",
+                  "Royal Gala Apples",
+                  "Medjool Dates",
+                  "Family Fruit Box"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "All",
+                  "Tropical",
+                  "Berries",
+                  "Citrus",
+                  "Everyday",
+                  "Gift Boxes"
+                ]
+              },
+              "order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "reason": {
+                "enum": [
+                  "invalid_code",
+                  "card_declined",
+                  "wrong_password",
+                  "damaged",
+                  "not_fresh",
+                  "wrong_item",
+                  "late_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "$productId",
+              "$price",
+              "$quantity",
+              "$revenueType",
+              "$currency",
+              "product_name",
+              "category",
+              "order_id"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Order Confirmation Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "revenue": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "order_id",
+              "revenue"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Checkout Experience Rated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "order_id",
+              "score"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Signed Up"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "signup_method": {
+                "enum": [
+                  "email",
+                  "google",
+                  "apple"
+                ]
+              },
+              "home_city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "signup_method",
+              "home_city"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Logged In"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "login_method": {
+                "enum": [
+                  "email",
+                  "google",
+                  "apple"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "login_method"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Login Failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "login_method": {
+                "enum": [
+                  "email",
+                  "google",
+                  "apple"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "invalid_code",
+                  "card_declined",
+                  "wrong_password",
+                  "damaged",
+                  "not_fresh",
+                  "wrong_item",
+                  "late_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "login_method",
+              "reason"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Logged Out"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Profile Updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "home_city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "membership_tier": {
+                "enum": [
+                  "Basic",
+                  "Fruit Club",
+                  "Fruit Club Plus"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "home_city",
+              "membership_tier"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Membership Changed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from_tier": {
+                "enum": [
+                  "Basic",
+                  "Fruit Club",
+                  "Fruit Club Plus"
+                ]
+              },
+              "to_tier": {
+                "enum": [
+                  "Basic",
+                  "Fruit Club",
+                  "Fruit Club Plus"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "from_tier",
+              "to_tier"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Order Reordered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "original_order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "item_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "original_order_id",
+              "item_count"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Order Refunded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "pattern": "^ORD-[A-Za-z0-9]{4,80}$",
+                "maxLength": 100
+              },
+              "revenue": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "currency": {
+                "enum": [
+                  "AED"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "invalid_code",
+                  "card_declined",
+                  "wrong_password",
+                  "damaged",
+                  "not_fresh",
+                  "wrong_item",
+                  "late_delivery"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "order_id",
+              "revenue",
+              "currency",
+              "reason"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Newsletter Subscribed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "enum": [
+                  "Home - Bestsellers",
+                  "Product Page",
+                  "Product Page - Buy Now",
+                  "Product Page - Related",
+                  "Wishlist",
+                  "Wishlist - Moved to Cart",
+                  "Search Results",
+                  "Cart",
+                  "Direct",
+                  "Promo",
+                  "home_page",
+                  "Other",
+                  "Shop - All",
+                  "Shop - Tropical",
+                  "Shop - Berries",
+                  "Shop - Citrus",
+                  "Shop - Everyday",
+                  "Shop - Gift Boxes"
+                ]
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "source"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Account Page Viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "logged_in": {
+                "type": "boolean"
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "logged_in"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "Simulation Started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "users": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 3,
+                "maximum": 90
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "simulated": {
+                "type": "boolean"
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": [
+              "users",
+              "days",
+              "sim_run"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "user_properties"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "$identify"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "simulated": {
+                "type": "boolean"
+              },
+              "sim_run": {
+                "type": "string",
+                "pattern": "^run-[0-9]+$",
+                "maxLength": 100
+              },
+              "city": {
+                "enum": [
+                  "Dubai",
+                  "Abu Dhabi",
+                  "Sharjah",
+                  "Jakarta",
+                  "Berlin",
+                  "Lahore"
+                ]
+              },
+              "country": {
+                "enum": [
+                  "United Arab Emirates",
+                  "Indonesia",
+                  "Germany",
+                  "Pakistan"
+                ]
+              }
+            },
+            "required": []
+          }
+        },
+        "required": [
+          "user_properties"
+        ]
+      }
+    }
+  ]
+}

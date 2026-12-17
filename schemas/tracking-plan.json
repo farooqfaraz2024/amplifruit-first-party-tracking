@@ -1,0 +1,427 @@
+{
+  "version": "1.0",
+  "events": {
+    "Page Viewed": {
+      "required": [
+        "page_path"
+      ],
+      "optional": []
+    },
+    "session_start": {
+      "required": [],
+      "optional": []
+    },
+    "session_end": {
+      "required": [],
+      "optional": []
+    },
+    "Promotion Viewed": {
+      "required": [
+        "promotion_id",
+        "promotion_name",
+        "position"
+      ],
+      "optional": []
+    },
+    "Promotion Clicked": {
+      "required": [
+        "promotion_id",
+        "promotion_name",
+        "position"
+      ],
+      "optional": []
+    },
+    "Product List Viewed": {
+      "required": [
+        "list_name",
+        "product_count"
+      ],
+      "optional": [
+        "category"
+      ]
+    },
+    "Product List Filtered": {
+      "required": [
+        "list_name",
+        "filter_type",
+        "filter_value",
+        "category",
+        "sort",
+        "result_count"
+      ],
+      "optional": []
+    },
+    "Products Searched": {
+      "required": [
+        "query",
+        "results_count",
+        "has_results"
+      ],
+      "optional": []
+    },
+    "Product Requested": {
+      "required": [
+        "query"
+      ],
+      "optional": []
+    },
+    "Product Clicked": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "list_name",
+        "position"
+      ],
+      "optional": []
+    },
+    "Product Viewed": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "source",
+        "rating",
+        "origin"
+      ],
+      "optional": []
+    },
+    "Product Shared": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "share_channel"
+      ],
+      "optional": []
+    },
+    "Product Reviewed": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "review_rating",
+        "has_text"
+      ],
+      "optional": []
+    },
+    "Product Added": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "quantity",
+        "source",
+        "cart_size"
+      ],
+      "optional": [
+        "cart_value"
+      ]
+    },
+    "Product Removed": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "quantity",
+        "source"
+      ],
+      "optional": [
+        "cart_size",
+        "cart_value"
+      ]
+    },
+    "Cart Quantity Updated": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "old_quantity",
+        "new_quantity",
+        "cart_value"
+      ],
+      "optional": []
+    },
+    "Cart Viewed": {
+      "required": [
+        "item_count",
+        "cart_value",
+        "products"
+      ],
+      "optional": []
+    },
+    "Coupon Applied": {
+      "required": [
+        "coupon_code",
+        "cart_value"
+      ],
+      "optional": [
+        "discount_type",
+        "discount_value",
+        "discount_amount"
+      ]
+    },
+    "Coupon Denied": {
+      "required": [
+        "coupon_code",
+        "reason"
+      ],
+      "optional": []
+    },
+    "Product Added to Wishlist": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "source"
+      ],
+      "optional": [
+        "wishlist_size"
+      ]
+    },
+    "Product Removed from Wishlist": {
+      "required": [
+        "product_id",
+        "product_name",
+        "category",
+        "price",
+        "currency",
+        "source"
+      ],
+      "optional": [
+        "wishlist_size"
+      ]
+    },
+    "Wishlist Viewed": {
+      "required": [
+        "wishlist_size"
+      ],
+      "optional": []
+    },
+    "Checkout Started": {
+      "required": [
+        "checkout_id",
+        "item_count",
+        "cart_value",
+        "coupon_code",
+        "logged_in",
+        "products"
+      ],
+      "optional": []
+    },
+    "Checkout Step Viewed": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name"
+      ],
+      "optional": []
+    },
+    "Checkout Step Completed": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name"
+      ],
+      "optional": [
+        "shipping_method",
+        "payment_method"
+      ]
+    },
+    "Shipping Method Selected": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name",
+        "shipping_method",
+        "shipping_fee"
+      ],
+      "optional": []
+    },
+    "Shipping Info Entered": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name",
+        "shipping_method",
+        "shipping_fee",
+        "delivery_city"
+      ],
+      "optional": []
+    },
+    "Payment Method Selected": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name",
+        "payment_method"
+      ],
+      "optional": []
+    },
+    "Payment Info Entered": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name",
+        "payment_method"
+      ],
+      "optional": [
+        "card_brand"
+      ]
+    },
+    "Payment Failed": {
+      "required": [
+        "checkout_id",
+        "step",
+        "step_name",
+        "payment_method",
+        "reason"
+      ],
+      "optional": [
+        "card_brand"
+      ]
+    },
+    "Order Completed": {
+      "required": [
+        "order_id",
+        "checkout_id",
+        "revenue",
+        "subtotal",
+        "discount",
+        "shipping",
+        "tax",
+        "currency",
+        "coupon_code",
+        "item_count",
+        "payment_method",
+        "shipping_method",
+        "delivery_city",
+        "products"
+      ],
+      "optional": []
+    },
+    "revenue_amount": {
+      "required": [
+        "$productId",
+        "$price",
+        "$quantity",
+        "$revenueType",
+        "$currency",
+        "product_name",
+        "category",
+        "order_id"
+      ],
+      "optional": [
+        "reason"
+      ]
+    },
+    "Order Confirmation Viewed": {
+      "required": [
+        "order_id",
+        "revenue"
+      ],
+      "optional": []
+    },
+    "Checkout Experience Rated": {
+      "required": [
+        "order_id",
+        "score"
+      ],
+      "optional": []
+    },
+    "Signed Up": {
+      "required": [
+        "signup_method",
+        "home_city"
+      ],
+      "optional": []
+    },
+    "Logged In": {
+      "required": [
+        "login_method"
+      ],
+      "optional": []
+    },
+    "Login Failed": {
+      "required": [
+        "login_method",
+        "reason"
+      ],
+      "optional": []
+    },
+    "Logged Out": {
+      "required": [],
+      "optional": []
+    },
+    "Profile Updated": {
+      "required": [
+        "home_city",
+        "membership_tier"
+      ],
+      "optional": []
+    },
+    "Membership Changed": {
+      "required": [
+        "from_tier",
+        "to_tier"
+      ],
+      "optional": []
+    },
+    "Order Reordered": {
+      "required": [
+        "original_order_id",
+        "item_count"
+      ],
+      "optional": []
+    },
+    "Order Refunded": {
+      "required": [
+        "order_id",
+        "revenue",
+        "currency",
+        "reason"
+      ],
+      "optional": []
+    },
+    "Newsletter Subscribed": {
+      "required": [
+        "source"
+      ],
+      "optional": []
+    },
+    "Account Page Viewed": {
+      "required": [
+        "logged_in"
+      ],
+      "optional": []
+    },
+    "Simulation Started": {
+      "required": [
+        "users",
+        "days",
+        "sim_run"
+      ],
+      "optional": []
+    },
+    "$identify": {
+      "required": [],
+      "optional": []
+    }
+  }
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>Your cart</h1>
+  <div class="layout">
+    <section class="panel" id="lines"></section>
+    <aside class="panel">
+      <h2>Summary</h2>
+      <form class="row" id="couponForm" style="margin-bottom:10px">
+        <input name="code" placeholder="Coupon code" style="flex:1"><button class="ghost">Apply</button>
+      </form>
+      <div class="small muted" style="margin-bottom:8px">Try FRESH10 or MANGO5 (and a wrong code too).</div>
+      <div id="couponMsg"></div>
+      <table class="summary" id="summary"></table>
+      <button id="checkout" style="width:100%;margin-top:14px">Checkout</button>
+    </aside>
+  </div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    const lines = AF.cartLines();
+    const co = AF.checkout();
+    $('lines').innerHTML = lines.length ? `<table>
+      <tr><th>Product</th><th>Price</th><th>Qty</th><th class="num">Total</th><th></th></tr>
+      ${lines.map((l) => `<tr data-id="${l.p.id}">
+        <td>${l.p.emoji} <a href="product.html?id=${l.p.id}&from=Cart">${AF.esc(l.p.name)}</a></td>
+        <td>${AF.money(l.p.price)}</td>
+        <td><input class="qty" type="number" min="1" max="20" value="${l.qty}"></td>
+        <td class="num">${AF.money(l.line)}</td>
+        <td><button class="danger" data-remove>Remove</button></td></tr>`).join('')}
+      </table>` : '<p>Your cart is empty. <a href="shop.html">Browse fruit →</a></p>';
+    const t = AF.totals(co.coupon);
+    $('summary').innerHTML = `
+      <tr><td>Subtotal</td><td class="num">${AF.money(t.subtotal)}</td></tr>
+      ${t.discount ? `<tr><td>Discount (${co.coupon})</td><td class="num">− ${AF.money(t.discount)}</td></tr>` : ''}
+      <tr><td>VAT 5%</td><td class="num">${AF.money(t.tax)}</td></tr>
+      <tr><td class="muted small">Shipping</td><td class="num muted small">at next step</td></tr>
+      <tr class="total"><td>Total</td><td class="num">${AF.money(t.total)}</td></tr>`;
+    $('checkout').disabled = !lines.length;
+  }
+  render();
+
+  const t0 = AF.totals(AF.checkout().coupon);
+  AF.track('Cart Viewed', { item_count: AF.cartCount(), cart_value: t0.subtotal, products: AF.cartProducts() });
+
+  $('lines').onclick = (e) => {
+    if (!e.target.matches('[data-remove]')) return;
+    const id = e.target.closest('tr').dataset.id; const line = AF.cart().find((l) => l.id === id); const p = AF.product(id);
+    AF.setCart(AF.cart().filter((l) => l.id !== id));
+    AF.track('Product Removed', AF.productProps(p, { quantity: line.qty, source: 'Cart', cart_size: AF.cartCount(), cart_value: AF.totals().subtotal }));
+    render();
+  };
+  $('lines').onchange = (e) => {
+    if (!e.target.matches('.qty')) return;
+    const id = e.target.closest('tr').dataset.id; const p = AF.product(id);
+    const cart = AF.cart(); const line = cart.find((l) => l.id === id);
+    const oldQty = line.qty; const newQty = Math.max(1, Math.min(20, +e.target.value || 1));
+    if (newQty === oldQty) return;
+    line.qty = newQty; AF.setCart(cart);
+    AF.track('Cart Quantity Updated', AF.productProps(p, { old_quantity: oldQty, new_quantity: newQty, cart_value: AF.totals().subtotal }));
+    render();
+  };
+
+  $('couponForm').onsubmit = (e) => {
+    e.preventDefault();
+    const code = e.target.code.value.trim().toUpperCase(); if (!code) return;
+    const c = AF.COUPONS[code];
+    if (c) {
+      AF.setCheckout({ coupon: code });
+      AF.track('Coupon Applied', { coupon_code: code, discount_type: c.type, discount_value: c.value, discount_amount: AF.totals(code).discount, cart_value: AF.totals().subtotal });
+      $('couponMsg').innerHTML = `<div class="notice ok">${code} applied: ${c.label}</div>`;
+    } else {
+      AF.track('Coupon Denied', { coupon_code: code, reason: 'invalid_code' });
+      $('couponMsg').innerHTML = `<div class="notice err">“${AF.esc(code)}” isn't a valid code.</div>`;
+    }
+    render();
+  };
+
+  $('checkout').onclick = () => {
+    const co = AF.checkout(); const t = AF.totals(co.coupon);
+    const checkoutId = AF.uid('CHK');
+    AF.setCheckout({ checkout_id: checkoutId });
+    AF.trackAndGo('Checkout Started', {
+      checkout_id: checkoutId, item_count: AF.cartCount(), cart_value: t.subtotal, coupon_code: co.coupon || 'none',
+      logged_in: !!AF.user(), products: AF.cartProducts(),
+    }, 'checkout-shipping.html');
+  };
+</script>
+</body>
+</html>

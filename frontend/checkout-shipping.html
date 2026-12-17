@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout: Shipping · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>Checkout</h1>
+  <div id="steps"></div>
+  <div class="layout">
+    <form class="panel" id="form">
+      <h2>1. Delivery details</h2>
+      <div class="grid2">
+        <div class="field"><label>Full name</label><input name="name" required></div>
+        <div class="field"><label>Phone</label><input name="phone" placeholder="+971 50 000 0000" required></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>City</label>
+          <select name="city">
+            <option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option>
+            <option>Jakarta</option><option>Berlin</option><option>Lahore</option>
+          </select></div>
+        <div class="field"><label>Address</label><input name="address" placeholder="Building, street, area" required></div>
+      </div>
+      <h2 style="margin-top:8px">Delivery speed</h2>
+      <label class="choice"><input type="radio" name="method" value="standard" checked> Standard (2–3 days) · AED 10</label>
+      <label class="choice"><input type="radio" name="method" value="express"> Express (same day) · AED 25</label>
+      <div class="spread" style="margin-top:14px">
+        <a href="cart.html">← Back to cart</a>
+        <button>Continue to payment</button>
+      </div>
+    </form>
+    <aside class="panel" id="summary"></aside>
+  </div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  if (AF.requireCart()) {
+    const $ = (id) => document.getElementById(id);
+    const form = $('form');
+    $('steps').innerHTML = AF.stepsHTML(1);
+
+    // Prefill from the signed-in user or an earlier visit
+    const u = AF.user(); const prev = AF.checkout().shipping || {};
+    form.elements.namedItem("name").value = prev.name || (u ? u.name : '');
+    form.phone.value = prev.phone || '';
+    form.city.value = prev.city || (u && u.city) || 'Dubai';
+    form.address.value = prev.address || '';
+    if (prev.method) form.method.value = prev.method;
+    AF.setCheckout({ shipping: Object.assign({}, prev, { method: form.method.value }) });
+    $('summary').innerHTML = AF.summaryHTML();
+
+    AF.track('Checkout Step Viewed', AF.stepProps(1));
+
+    form.querySelectorAll('[name=method]').forEach((r) => r.onchange = () => {
+      AF.setCheckout({ shipping: Object.assign({}, AF.checkout().shipping, { method: r.value }) });
+      $('summary').innerHTML = AF.summaryHTML();
+      AF.track('Shipping Method Selected', AF.stepProps(1, { shipping_method: r.value, shipping_fee: AF.SHIPPING[r.value].fee }));
+    });
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const shipping = { name: form.elements.namedItem("name").value.trim(), phone: form.phone.value.trim(), city: form.city.value, address: form.address.value.trim(), method: form.method.value };
+      AF.setCheckout({ shipping });
+      AF.track('Shipping Info Entered', AF.stepProps(1, { shipping_method: shipping.method, shipping_fee: AF.SHIPPING[shipping.method].fee, delivery_city: shipping.city }));
+      AF.trackAndGo('Checkout Step Completed', AF.stepProps(1, { shipping_method: shipping.method }), 'checkout-payment.html');
+    };
+  }
+</script>
+</body>
+</html>

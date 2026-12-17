@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <div id="guest" hidden>
+    <h1>Sign in or create an account</h1>
+    <p class="muted">Signing in assigns a random demo <b>user ID</b>. Use fictional data only. Signing out resets the device, so you can act as several different users.</p>
+    <div class="grid2">
+      <form class="panel" id="signup">
+        <h2>Create account</h2>
+        <div class="field"><label>Full name</label><input name="name" required placeholder="Siti Rahma"></div>
+        <div class="field"><label>Email</label><input name="email" type="email" required placeholder="siti@example.com"></div>
+        <div class="grid2">
+          <div class="field"><label>City</label><select name="city"><option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option><option>Jakarta</option><option>Berlin</option><option>Lahore</option></select></div>
+          <div class="field"><label>Sign-up method</label><select name="method"><option value="email">Email</option><option value="google">Google</option><option value="apple">Apple</option></select></div>
+        </div>
+        <button>Create account</button>
+      </form>
+      <form class="panel" id="login">
+        <h2>Log in</h2>
+        <div class="field"><label>Email</label><input name="email" type="email" required></div>
+        <div class="field"><label>Login method</label><select name="method"><option value="email">Email</option><option value="google">Google</option><option value="apple">Apple</option></select></div>
+        <label class="small" style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-bottom:12px">
+          <input type="checkbox" name="fail" style="width:auto"> Simulate a wrong password (sends “Login Failed”)
+        </label>
+        <button>Log in</button>
+        <div id="loginMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="member" hidden>
+    <div class="spread"><h1 id="hello"></h1><button class="ghost" id="logout">Sign out</button></div>
+    <p class="muted small" id="uidInfo"></p>
+    <div class="layout">
+      <section class="panel">
+        <h2>My orders</h2>
+        <div id="orders"></div>
+      </section>
+      <form class="panel" id="profile">
+        <h2>Profile</h2>
+        <div class="field"><label>City</label><select name="city"><option>Dubai</option><option>Abu Dhabi</option><option>Sharjah</option><option>Jakarta</option><option>Berlin</option><option>Lahore</option></select></div>
+        <div class="field"><label>Membership</label><select name="tier"><option>Basic</option><option>Fruit Club</option><option>Fruit Club Plus</option></select></div>
+        <button>Save profile</button>
+        <div id="profMsg"></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('account');
+  const $ = (id) => document.getElementById(id);
+  const userIdFor = (email) => { const map = AF.store.get('demo_identity_map',{}); const key = email.toLowerCase(); if (!Object.hasOwn(map,key)) { map[key]=FirstParty.uuid(); AF.store.set('demo_identity_map',map); } return map[key]; };
+
+  function signIn(user, eventName, props) {
+    AF.store.set('user', user);
+    AF.identify('profile', {}, (i) => i
+      .set('home_city', user.city).set('membership_tier', user.tier)
+      .setOnce('signup_date', user.signup_date).set('signup_method', user.signup_method));
+    AF.track(eventName, props).then(render);
+  }
+
+  $('signup').onsubmit = (e) => {
+    e.preventDefault(); const f = e.target; const email = f.email.value.trim();
+    const user = { user_id: userIdFor(email), name: f.elements.namedItem("name").value.trim(), email, city: f.city.value, tier: 'Basic',
+      signup_method: f.method.value, signup_date: new Date().toISOString().slice(0, 10) };
+    AF.store.set('known_' + user.user_id, user);
+    signIn(user, 'Signed Up', { signup_method: user.signup_method, home_city: user.city });
+  };
+
+  $('login').onsubmit = (e) => {
+    e.preventDefault(); const f = e.target; const email = f.email.value.trim();
+    if (f.fail.checked) {
+      AF.track('Login Failed', { login_method: f.method.value, reason: 'wrong_password' });
+      $('loginMsg').innerHTML = '<div class="notice err">Wrong password (simulated). Untick the box to log in.</div>';
+      return;
+    }
+    const id = userIdFor(email);
+    const user = AF.store.get('known_' + id, null) || { user_id: id, name: email.split('@')[0], email, city: 'Dubai', tier: 'Basic',
+      signup_method: f.method.value, signup_date: new Date().toISOString().slice(0, 10) };
+    signIn(user, 'Logged In', { login_method: f.method.value });
+  };
+
+  $('logout').onclick = () => {
+    AF.track('Logged Out').then(() => {
+      FirstParty.reset();            // renew anonymous device/session after logout
+      AF.store.del('user'); AF.store.set('cart', []); AF.store.set('wishlist', []);
+      AF.refreshHeader(); render();
+    });
+  };
+
+  $('profile').onsubmit = (e) => {
+    e.preventDefault();
+    const u = AF.user(); u.city = e.target.city.value; const oldTier = u.tier; u.tier = e.target.tier.value;
+    AF.store.set('user', u); AF.store.set('known_' + u.user_id, u);
+    AF.identify('profile', { home_city: u.city, membership_tier: u.tier }, (i) => i.set('home_city', u.city).set('membership_tier', u.tier));
+    AF.track('Profile Updated', { home_city: u.city, membership_tier: u.tier });
+    if (oldTier !== u.tier) AF.track('Membership Changed', { from_tier: oldTier, to_tier: u.tier });
+    $('profMsg').innerHTML = '<div class="notice ok">Saved ✓</div>';
+  };
+
+  function renderOrders() {
+    const orders = AF.orders();
+    $('orders').innerHTML = orders.length ? `<table><tr><th>Order</th><th>Date</th><th class="num">Total</th><th>Status</th><th></th></tr>
+      ${orders.map((o) => `<tr data-id="${o.order_id}"><td>${o.order_id}<br><span class="small muted">${o.lines.map((l) => AF.product(l.id).emoji + '×' + l.qty).join(' ')}</span></td>
+        <td class="small">${o.date.slice(0, 10)}</td><td class="num">${AF.money(o.totals.total)}</td><td>${o.status}</td>
+        <td class="row"><button class="ghost" data-act="reorder">Reorder</button>${o.status === 'Delivered' ? '<button class="danger" data-act="refund">Refund</button>' : ''}</td></tr>`).join('')}</table>`
+      : '<p class="muted">No orders yet. <a href="shop.html">Start shopping →</a></p>';
+  }
+
+  $('orders').onclick = (e) => {
+    const act = e.target.dataset.act; if (!act) return;
+    const orders = AF.orders(); const o = orders.find((x) => x.order_id === e.target.closest('tr').dataset.id);
+    if (act === 'reorder') {
+      const cart = AF.cart(); o.lines.forEach((l) => { const c = cart.find((x) => x.id === l.id); if (c) c.qty += l.qty; else cart.push({ id: l.id, qty: l.qty }); });
+      AF.setCart(cart);
+      AF.trackAndGo('Order Reordered', { original_order_id: o.order_id, item_count: o.lines.reduce((n, l) => n + l.qty, 0) }, 'cart.html');
+    }
+    if (act === 'refund') {
+      const reason = ['damaged', 'not_fresh', 'wrong_item', 'late_delivery'][Math.floor(Math.random() * 4)];
+      o.status = 'Refunded'; AF.saveOrders(orders);
+      AF.track('Order Refunded', { order_id: o.order_id, revenue: o.totals.total, currency: AF.CURRENCY, reason });
+      const factor = o.totals.subtotal ? (o.totals.subtotal - o.totals.discount) / o.totals.subtotal : 1;
+      o.lines.forEach((l) => AF.revenue(AF.product(l.id), l.qty, -Math.round(l.price * factor * 100) / 100, 'refund', { order_id: o.order_id, reason }));
+      AF.identify('refund', { lifetime_value: '-' + o.totals.total }, (i) => i.add('lifetime_value', -o.totals.total).add('total_refunds', 1));
+      renderOrders();
+    }
+  };
+
+  function render() {
+    const u = AF.user();
+    $('guest').hidden = !!u; $('member').hidden = !u;
+    AF.refreshHeader();
+    if (!u) return;
+    $('hello').textContent = 'Hi, ' + u.name;
+    $('uidInfo').textContent = `Demo user ID: ${u.user_id} · device ID: ${FirstParty.deviceId() || 'analytics disabled'}`;
+    $('profile').city.value = u.city; $('profile').tier.value = u.tier;
+    renderOrders();
+  }
+  render();
+  AF.track('Account Page Viewed', { logged_in: !!AF.user() });
+</script>
+</body>
+</html>

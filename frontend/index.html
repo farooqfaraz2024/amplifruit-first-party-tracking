@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Fresh fruit, delivered today 🍓</h1>
+      <p>Mango season is here. Use code <b>FRESH10</b> for 10% off your first order.</p>
+      <a class="btn" href="shop.html?category=Tropical" data-promo="P-HERO" data-promo-name="Mango Season Hero" data-pos="0">Shop tropical fruit</a>
+    </div>
+    <div style="font-size:90px">🥭🍍</div>
+  </section>
+
+  <div class="promos" id="promos">
+    <div class="promo" data-promo="P-BERRY" data-promo-name="Berry Week" data-pos="1" data-href="shop.html?category=Berries"><b>🍓 Berry Week</b><span class="small">Fresh berries from AED 16</span></div>
+    <div class="promo" data-promo="P-GIFT" data-promo-name="Gift Boxes" data-pos="2" data-href="shop.html?category=Gift%20Boxes"><b>🎁 Gift a fruit box</b><span class="small">Family box, 5 kg, AED 89</span></div>
+    <div class="promo" data-promo="P-DATES" data-promo-name="Local Dates" data-pos="3" data-href="product.html?id=F-403&from=Promo"><b>🟤 Medjool Dates</b><span class="small">Grown in the UAE · top rated</span></div>
+  </div>
+
+  <section class="panel">
+    <div class="spread"><h2>Bestsellers</h2><a href="shop.html">See all fruit →</a></div>
+    <div class="products" id="featured"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Get weekly deals</h2>
+    <form class="row" id="newsletter">
+      <input type="email" name="email" placeholder="you@example.com" required style="min-width:260px">
+      <button>Subscribe</button>
+      <span id="nlMsg" class="small"></span>
+    </form>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('home');
+
+  // Featured product list
+  const featured = ['F-101', 'F-201', 'F-403', 'F-501'].map(AF.product);
+  AF.renderCards(document.getElementById('featured'), featured, 'Home - Bestsellers');
+  AF.track('Product List Viewed', { list_name: 'Home - Bestsellers', product_count: featured.length });
+
+  // Promotions: one "viewed" per banner, "clicked" on click
+  document.querySelectorAll('[data-promo]').forEach((el) => {
+    const props = { promotion_id: el.dataset.promo, promotion_name: el.dataset.promoName, position: +el.dataset.pos };
+    AF.track('Promotion Viewed', props);
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      AF.trackAndGo('Promotion Clicked', props, el.dataset.href || el.getAttribute('href'));
+    });
+  });
+
+  // Newsletter
+  document.getElementById('newsletter').onsubmit = (e) => {
+    e.preventDefault();
+    AF.track('Newsletter Subscribed', { source: 'home_page' });
+    AF.identify('newsletter opt-in', { newsletter_opt_in: true }, (i) => i.set('newsletter_opt_in', true));
+    document.getElementById('nlMsg').textContent = 'Subscribed ✓';
+    e.target.reset();
+  };
+</script>
+</body>
+</html>

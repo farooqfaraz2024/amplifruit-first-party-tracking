@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed · AmpliFruit</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <section class="panel" style="text-align:center;padding:36px">
+    <div style="font-size:56px">✅</div>
+    <h1>Thank you, your order is confirmed!</h1>
+    <p class="muted" id="info"></p>
+    <div class="row" style="justify-content:center;margin-top:10px">
+      <a class="btn" href="shop.html">Continue shopping</a>
+      <a class="btn ghost" href="account.html">View my orders</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>How easy was checkout?</h2>
+    <div class="row" id="rate">
+      <button class="ghost" data-score="1">😞 1</button><button class="ghost" data-score="2">2</button>
+      <button class="ghost" data-score="3">😐 3</button><button class="ghost" data-score="4">4</button>
+      <button class="ghost" data-score="5">😍 5</button>
+    </div>
+    <div id="rateMsg"></div>
+  </section>
+</main>
+
+<script src="assets/tracker.js"></script>
+<script src="assets/store.js"></script>
+<script>
+  AF.layout('');
+  const id = AF.param('order');
+  const order = AF.orders().find((o) => o.order_id === id);
+  document.getElementById('info').textContent = order
+    ? `Order ${order.order_id} · ${AF.money(order.totals.total)} · arriving in ${order.shipping.city}`
+    : 'Order not found.';
+  if (order) AF.track('Order Confirmation Viewed', { order_id: order.order_id, revenue: order.totals.total });
+
+  document.getElementById('rate').onclick = (e) => {
+    const score = e.target.dataset.score; if (!score) return;
+    AF.track('Checkout Experience Rated', { order_id: id, score: +score });
+    document.getElementById('rateMsg').innerHTML = '<div class="notice ok">Thanks for the feedback ✓</div>';
+  };
+</script>
+</body>
+</html>
